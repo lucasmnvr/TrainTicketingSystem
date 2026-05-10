@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+        body { background-color: #f4f7f6; color: #333; }
+        .navbar { background-color: #08223d; padding: 15px 30px; display: flex; justify-content: space-between; color: white; }
+        .navbar a { color: white; text-decoration: none; font-weight: bold; font-size: 1.2rem; }
+        .btn-logout { background-color: #ce1126; padding: 8px 15px; border-radius: 4px; }
+        .container { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
+        h1 { text-align: center; color: #2c3e50; margin-bottom: 30px; }
+        .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 20px; }
+        .admin-card { background: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); border-top: 4px solid #002b7f; }
+        .admin-card h3 { color: #08223d; margin-bottom: 20px; border-bottom: 2px solid #ecf0f1; padding-bottom: 10px; }
+        .form-group { margin-bottom: 15px; }
+        label { font-weight: bold; display: block; margin-bottom: 5px; color: #08223d; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #bdc3c7; border-radius: 4px; }
+        .btn-submit { width: 100%; padding: 10px; background-color: #002b7f; color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .btn-submit:hover { background-color: #2980b9; }
+        .btn-danger { background-color: #ce1126; }
+        .btn-danger:hover { background-color: #c0392b; }
+        .btn-warning { background-color: #fcd116; color: #333; }
+        .alert-success { background-color: #d4edda; color: #155724; padding: 15px; border-radius: 4px; margin-bottom: 20px; text-align: center; }
+        .alert-error { background-color: #f8d7da; color: #721c24; padding: 15px; border-radius: 4px; margin-bottom: 20px; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <a href="/">TrainApp</a>
+        <form th:action="@{/logout}" method="post" style="display: inline;">
+            <button type="submit" class="btn-logout" style="cursor: pointer; padding: 8px 15px;">Logout</button>
+        </form>
+    </div>
+    <div class="container">
+        <h1>Dashboard</h1>
+        <div th:if="${param.success}" class="alert-success" th:text="${param.success}"></div>
+        <div th:if="${param.error}" class="alert-error" th:text="${param.error}"></div>
+        <div class="dashboard-grid">
+            <div class="admin-card">
+                <h3>Add new train</h3>
+                <form th:action="@{/admin/trains/add}" method="post">
+                    <div class="form-group">
+                        <label>Train type:</label>
+                        <input type="text" name="type" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Capacity:</label>
+                        <input type="number" name="capacity" required>
+                    </div>
+                    <button type="submit" class="btn-submit">Add train</button>
+                </form>
+            </div>
+            <div class="admin-card">
+                <h3>Create new route</h3>
+                <form th:action="@{/admin/routes/add}" method="post">
+                    <div class="form-group">
+                        <label>Route name:</label>
+                        <input type="text" name="name" required>
+                    </div>
+                    <button type="submit" class="btn-submit">Add route</button>
+                </form>
+            </div>
+            <div class="admin-card">
+                <h3>Add a stop to the route</h3>
+                <form th:action="@{/admin/routes/stops/add}" method="post">
+                    <div class="form-group">
+                        <label>Choose route:</label>
+                        <select name="routeId" required>
+                            <option th:each="route : ${routes}" th:value="${route.id}" th:text="${route.name}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Choose train (Choose the same train for one route):</label>
+                        <select name="trainId" required>
+                            <option th:each="train : ${trains}" th:value="${train.id}" th:text="${train.type}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Choose station:</label>
+                        <select name="stationId" required>
+                            <option th:each="station : ${stations}" th:value="${station.id}" th:text="${station.name}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Arrival time:</label>
+                        <input type="datetime-local" name="arrival" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Departure time:</label>
+                        <input type="datetime-local" name="departure" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Stop number:</label>
+                        <input type="number" name="stopOrder" min="1" required>
+                    </div>
+                    <button type="submit" class="btn-submit">Save stop</button>
+                </form>
+            </div>
+            <div class="admin-card">
+                <h3>See bookings</h3>
+                <form th:action="@{/admin/bookings}" method="get">
+                    <div class="form-group">
+                        <label>Choose train:</label>
+                        <select name="trainId" required>
+                            <option th:each="train : ${trains}" th:value="${train.id}" th:text="${train.type}"></option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-submit">Show bookings</button>
+                </form>
+            </div>
+            <div class="admin-card" style="border-top-color: #fcd116;">
+                <h3>Register delay</h3>
+                <form th:action="@{/admin/trains/delay}" method="post">
+                    <div class="form-group">
+                        <label>Choose the delayed train:</label>
+                        <select name="trainId" required>
+                            <option th:each="train : ${trains}" th:value="${train.id}" th:text="${train.type}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Delay time in minutes:</label>
+                        <input type="number" name="delayMinutes" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Delay reason:</label>
+                        <input type="text" name="reason" required>
+                    </div>
+                    <button type="submit" class="btn-submit btn-warning">Send notifications</button>
+                </form>
+            </div>
+            <div class="admin-card" style="border-top-color: #ce1126;">
+                <h3>Delete route</h3>
+                <form th:action="@{/admin/routes/delete}" method="post">
+                    <div class="form-group">
+                        <label>Choose route:</label>
+                        <select name="routeId" required>
+                            <option th:each="route : ${routes}" th:value="${route.id}" th:text="${route.name}"></option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-submit btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

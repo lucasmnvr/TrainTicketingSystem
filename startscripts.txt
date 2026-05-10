@@ -1,0 +1,12 @@
+INSERT INTO stations (name) VALUES
+    ('București Nord'), ('Cluj-Napoca'), ('Timișoara Nord'), ('Iași'), ('Constanța'), ('Brașov'),
+    ('Craiova'), ('Galați'), ('Ploiești Vest'), ('Oradea'), ('Bacău'), ('Arad'), ('Pitești'), ('Sibiu');
+
+INSERT INTO trains (type, capacity) VALUES
+                                        ('IR 1932', 150),
+                                        ('R 4501', 80);
+
+INSERT INTO users (name, email, password, user_type) VALUES
+    ('Admin', 'admin@trainapp.com', '$2a$10$KSueV9SeqkXBbr.IVGA3tenJhBfpPwJYtrIOlqT5fd5C.UQvPAPlu', 2);
+
+///Contul de admin, parola e admin

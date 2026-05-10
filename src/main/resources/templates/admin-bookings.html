@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Train Bookings</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+        body { background-color: #f4f7f6; color: #333; }
+        .navbar { background-color: #2c3e50; padding: 15px 30px; display: flex; justify-content: space-between; color: white; }
+        .navbar a { color: white; text-decoration: none; font-weight: bold; }
+        .container { max-width: 1000px; margin: 40px auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        h2 { color: #2c3e50; margin-bottom: 20px; text-align: center; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #3498db; color: white; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        .btn-back { display: inline-block; margin-top: 20px; text-decoration: none; color: #3498db; font-weight: bold; }
+        .btn-back:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+<div class="navbar">
+    <a href="/admin/dashboard">TrainApp</a>
+</div>
+<div class="container">
+    <h2>Booking List</h2>
+    <div th:if="${#lists.isEmpty(bookings)}">
+        <p style="text-align: center; color: #7f8c8d; font-size: 1.2rem;">There is no booking for this train.</p>
+    </div>
+    <table th:unless="${#lists.isEmpty(bookings)}">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Departure Station</th>
+            <th>Arrival Station</th>
+            <th>Number of tickets</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="booking : ${bookings}">
+            <td th:text="${booking.id}"></td>
+            <td th:text="${booking.user.name}"></td>
+            <td th:text="${booking.user.email}"></td>
+            <td th:text="${booking.departureStation.name}"></td>
+            <td th:text="${booking.arrivalStation.name}"></td>
+            <td th:text="${booking.numberOfTickets}"></td>
+        </tr>
+        </tbody>
+    </table>
+    <a href="/admin/dashboard" class="btn-back">Dashboard</a>
+</div>
+</body>
+</html>
