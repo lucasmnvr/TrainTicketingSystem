@@ -1,67 +1,64 @@
 # Train Ticketing System
 
-A full-stack web application designed for managing train ticket reservations. Built with Spring Boot and PostgreSQL, this project implements a clean MVC architecture and handles the entire passenger journey. From smart route searching (including layovers) to overbooking prevention and automated email notifications.
+A Spring Boot web application I built for my application to a Siemens internship. It supports train route searches and ticket bookings. The application uses **server-side rendering with Thymeleaf**: Spring MVC controllers build a model and return HTML templates from `src/main/resources/templates`. PostgreSQL stores stations, trains, routes, users, and bookings; Spring Security handles sign-in and admin access.
 
-## Setup and Installation
+## Features
 
-**1. Database Setup**
-Ensure you have PostgreSQL installed. Create a new, empty database named `trainticketingdb`. Hibernate will automatically generate the database schema upon the first run.
+- Register and sign in with BCrypt-hashed passwords.
+- Search direct routes and, when none are found, routes with one train change and a connection of more than 15 minutes.
+- Book tickets as a signed-in user or guest. Seat availability is checked for each booked segment.
+- Send booking confirmation and train-delay emails through the configured SMTP server.
+- Manage stations, trains, routes, stops, bookings, and train delays from the admin pages.
 
-**2. Environment Variables**
-Configure the following variables in your IDE (e.g., Run/Debug Configurations -> Edit Configurations -> Environment variables) to securely connect to the database and mail server:
-* `DB_URL` = `jdbc:postgresql://localhost:5432/trainticketingdb`
-* `DB_USERNAME` = `[your_postgres_username]`
-* `DB_PASSWORD` = `[your_postgres_password]`
-* `MAIL_USERNAME` = `[your_mailtrap_username]`
-* `MAIL_PASSWORD` = `[your_mailtrap_password]`
+## Requirements
 
-**3. Running the Application**
-Run the `AppApplication.java` main class. The app will be available at `http://localhost:8080`.
+- Java 21
+- PostgreSQL
+- The included Gradle wrapper (no separate Gradle installation needed)
+- Mailtrap SMTP credentials if you want to test email delivery
 
-**4. Admin Account**
-When first running, create a normal account using `Register`. For marking this account as ADMIN, open the database, go to `users` table and modify manually the value of `user_type` in `2` for your account.
-Also, you can use the insert queries in resources/startscript.sql to insert some initial data, it has an admin account with password admin.
+## Local setup
 
----
+1. Create an empty PostgreSQL database named `trainticketingdb` (or use another name and update `DB_URL`). The app uses `spring.jpa.hibernate.ddl-auto=update` to create or update its schema on startup.
+2. Edit the root `.env` file with your local PostgreSQL credentials and, optionally, Mailtrap sandbox credentials. Use `.env.example` as the list of required keys. `.env` is ignored by Git. Spring Boot imports it as a properties file from the **project root**, so run the app with that directory as the working directory. You can also supply these keys as operating-system environment variables; those take precedence.
+3. Start the app from the project root:
 
-## Supported Functionalities:
+   ```powershell
+   .\gradlew.bat bootRun
+   ```
 
-Below are detailed examples of how the system processes data for all core functionalities.
+   On macOS or Linux, use `./gradlew bootRun` instead. Open <http://localhost:8080>.
 
-### 1. User Registration and Authentication
-* **Functionality:** Allows users to create an account and log in securely.
-* **Input (Register):** `Name: "John Doe"`, `Email: "john@gmail.com"`, `Password: "securepass"`
-* **Output:** A new user record is saved in the database with role `REGISTERED` and a BCrypt-hashed password. The user is redirected to the login page with a success message.
-* **Input (Login):** `Email: "john@email.com"`, `Password: "securepass"`
-* **Output:** Spring Security validates the hash, creates a `JSESSIONID` cookie, and redirects the user to the homepage.
+The mail host is currently `sandbox.smtp.mailtrap.io` on port `2525` in `application.properties`. Booking succeeds even if sending a confirmation email fails; email delivery requires valid SMTP credentials.
 
-### 2. Smart Route Searching
-* **Functionality:** Finds valid travel paths between two stations, supporting both direct trains and 1-stop layovers.
-* **Input:** `Departure Station: "Cluj-Napoca"`, `Arrival Station: "Constanta"`
-* **Output:** A UI list of available options.
-    * *Example Direct Output:* Train IR123 (Cluj-Napoca -> Constanta).
-    * *Example Layover Output:* Segment 1: Train R400 (Cluj-Napoca -> Bucuresti Nord) + Segment 2: Train IR900 (Bucuresti Nord -> Constanta).
+## First admin account and sample data
 
-### 3. Ticket Booking & Overbooking Prevention
-* **Functionality:** Processes ticket bookings, verifies seat availability against train capacity, and emails a confirmation.
-* **Input:** `Selected Route: Train IR123`, `Number of Tickets: 3`, `Guest Email (if not logged in): "guest@gmail.com"`.
-* **Output (Success):** The system deducts 3 seats from the available capacity for that specific segment. A `GUEST` user is automatically created in the database (if applicable). An email stating *"You have successfully booked 3 tickets..."* is sent via SMTP. UI shows a green success page.
-* **Output (Failure - Overbooking):** If the train capacity is 100 and 99 seats are booked, an input of 2 tickets will throw an exception. The database transaction is rolled back, and the UI redirects to the search page displaying: *"A problem has occurred: Not enough seats available."*
+Registration creates a `REGISTERED` account. To grant admin access, change that account's `user_type` in PostgreSQL to `2` (`ADMIN`). For example, after registering:
 
-### 4. Admin Functionalities
-* **Functionality:** Admins can define the physical trains and logical travel routes.
-* **Input (Add Train):** `Type: "IR-1932"`, `Capacity: 120`
-* **Output:** A new train entity is persisted in the database.
-* **Input (Add Route Stop):** `Route: "Transylvania Line"`, `Train: "IR-1932"`, `Station: "Brașov"`, `Arrival: "2026-05-15T14:30"`, `Departure: "2026-05-15T14:45"`, `Stop Order: 2`
-* **Output:** The stop is linked to the route. The Search Algorithm immediately includes this data for passenger queries.
+```sql
+UPDATE users SET user_type = 2 WHERE email = 'you@example.com';
+```
 
-### 5. Delay Registration
-* **Functionality:** Admins can flag a train as delayed, automatically alerting all booked passengers.
-* **Input:** `Train: "IR-1932"`, `Delay Minutes: 45`, `Reason: "Severe weather"`
-* **Output:** The system queries the `bookings` table for all users associated with Train IR-1932. It iterates through the list and dispatches an alert email to each user. (Note: Exceptions like Mailtrap API rate limits are caught silently to ensure the Admin UI remains responsive).
+The optional `startscripts.txt` contains sample station and train inserts plus a demo admin account. Run it only after the app has created the tables. The demo admin credentials are known (`admin@trainapp.com` / `admin`), so change the password before using it outside local development.
 
----
+## How it works
 
-## Architectural Details
-* **Layered Architecture:** Strict separation between `Controllers` (HTTP routing), `Services` (business logic), and `Repositories` (database queries).
-* **Fault Tolerance:** Third-party failures (e.g., SMTP rate-limiting) are handled inside `try-catch` blocks, ensuring database transactions and user experience are not disrupted.
+`/` shows the station search form. `/search` renders matching routes. Selecting one opens `/checkout`, and `/book` records the booking before rendering the success page. `/register` and `/login` manage accounts. `/admin/dashboard` and `/admin/bookings` require the `ADMIN` authority.
+
+The Java code is organized into `controller`, `service`, `repository`, `domain`, and `dto` packages. HTML pages are rendered on the server with Thymeleaf; this is not a separate JavaScript front end or a JSON API.
+
+## Checks
+
+Run the existing test suite with:
+
+```powershell
+.\gradlew.bat test
+```
+
+The current test is a Spring application-context test, so it needs a reachable PostgreSQL database and valid database settings in `.env` or the environment.
+
+## Current limitations
+
+- The search currently returns direct routes first and only searches routes with a change when no direct route exists.
+- A booking with multiple train segments is saved one segment at a time; the whole checkout is not wrapped in one transaction.
+- Automatic schema updates are intended for local development. Use database migrations for a deployed environment.

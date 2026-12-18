@@ -9,4 +9,4 @@ INSERT INTO trains (type, capacity) VALUES
 INSERT INTO users (name, email, password, user_type) VALUES
     ('Admin', 'admin@trainapp.com', '$2a$10$KSueV9SeqkXBbr.IVGA3tenJhBfpPwJYtrIOlqT5fd5C.UQvPAPlu', 2);
 
-///Contul de admin, parola e admin
+-- Demo admin account password: admin (change it for any non-local use).
